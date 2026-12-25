@@ -29,7 +29,7 @@ dependencies {
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.21.2'
 }
 
-apply from: 'gradle/windows.gradle'
+apply from: 'gradle/portable.gradle'
 
 // Standalone Java checks keep the offline build free of extra runtime/test libraries.
 sourceSets {

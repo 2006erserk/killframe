@@ -1,0 +1,115 @@
+import groovy.json.JsonOutput
+import java.security.MessageDigest
+
+// Only portable distributions need the launcher and a bundled JVM.
+repositories.exclusiveContent {
+    forRepository {
+        repositories.ivy {
+            name = 'portableReleases'
+            url = 'https://github.com'
+            patternLayout { artifact '[organisation]/[module]/releases/download/[revision]/[classifier].[ext]' }
+            metadataSources { artifact() }
+        }
+    }
+    filter {
+        includeModule 'adoptium', 'temurin21-binaries'
+        includeModule 'libgdx', 'packr'
+    }
+}
+
+def checkedArchive = { String artifact, String sha256 ->
+    def files = configurations.detachedConfiguration(dependencies.create(artifact))
+    files.elements.map { entries ->
+        File archive = entries.first().asFile
+        def digest = MessageDigest.getInstance('SHA-256')
+        archive.eachByte(65536) { bytes, count -> digest.update(bytes, 0, count) }
+        if (digest.digest().encodeHex().toString() != sha256) {
+            throw new GradleException("Invalid SHA-256 for ${archive.name}")
+        }
+        archive
+    }
+}
+
+def windowsJre = checkedArchive(
+        'adoptium:temurin21-binaries:jdk-21.0.13.1+2:OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2@zip',
+        'e15ee1e54a5a3b38027a09cedfa87bc3348d7dd3ce50866dd3d9671d7fffc6c1')
+def linuxJre = checkedArchive(
+        'adoptium:temurin21-binaries:jdk-21.0.13.1+2:OpenJDK21U-jre_x64_linux_hotspot_21.0.13.1_2@tar.gz',
+        '18f44fab9065217f3ba61d0eef8a7b5f3c3713aa7293001b0d4ac10ede3850f0')
+def packr = checkedArchive('libgdx:packr:4.0.0:packr-all-4.0.0@jar',
+        'e2047f5b098bd5ca05150a530f3ada3a7f07bd846be730b92378180bdd3d8be2')
+
+// Select JavaFX for the target system independently of the build machine.
+def javafxFor = { String platform ->
+    configurations.detachedConfiguration(*['base', 'graphics', 'controls'].collect {
+        dependencies.create("org.openjfx:javafx-${it}:${javafx.version}:${platform}@jar")
+    })
+}
+def libraries = files(tasks.named('jar'), configurations.runtimeClasspath.filter { !it.name.startsWith('javafx-') })
+def launcherConfig = tasks.register('portableLauncherConfig') {
+    inputs.property('mainClass', application.mainClass)
+    inputs.property('classPath', libraries.elements.map { jars -> jars.collect { "lib/${it.asFile.name}" }.sort() })
+    outputs.file(layout.buildDirectory.file('portable/Killframe.json'))
+    doLast {
+        def config = [jrePath: 'runtime', mainClass: inputs.properties.mainClass,
+                      classPath: ['assets'] + inputs.properties.classPath,
+                      vmArgs: ['--module-path=javafx', '--add-modules=javafx.controls']]
+        outputs.files.singleFile.text = JsonOutput.prettyPrint(JsonOutput.toJson(config))
+    }
+}
+
+def gameFiles = { String platform, String launcher, String executable, FileTree jre ->
+    copySpec {
+        from(launcherConfig)
+        // Let JavaFX open the font directly without extracting a temporary file at first use.
+        from(sourceSets.main.resources) {
+            include 'fonts/Killframe.ttf'
+            into 'assets'
+        }
+        from(libraries) { into 'lib' }
+        from(javafxFor(platform)) { into 'javafx' }
+        from(zipTree(packr)) {
+            include launcher, 'LICENSE'
+            rename { it == 'LICENSE' ? 'Packr-LICENSE.txt' : executable }
+            filesMatching('packr-linux-x64') { permissions { unix('755') } }
+        }
+        from(jre) {
+            includeEmptyDirs = false
+            // Replace the JRE's versioned top-level directory with a stable location.
+            eachFile {
+                def entry = relativeSourcePath.segments.drop(1).join('/')
+                path = "Killframe/runtime/${entry}"
+                if (platform == 'linux') {
+                    if (entry.startsWith('bin/') || entry in ['lib/jspawnhelper', 'lib/jexec']) {
+                        permissions { unix('755') }
+                    }
+                    // tarTree exposes the links to legal/java.base as empty files.
+                    if (entry.startsWith('legal/') && size == 0) exclude()
+                }
+            }
+        }
+    }
+}
+
+tasks.register('windowsZip', Zip) {
+    group = 'distribution'
+    description = 'Build a portable Windows x64 game with Java 21 and JavaFX included.'
+    inputs.file('gradle/portable.gradle')
+    archiveFileName = "Killframe-${project.version}-windows-x64.zip"
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    into('Killframe') {
+        with gameFiles('win', 'packr-windows-x64.exe', 'Killframe.exe', zipTree(windowsJre))
+    }
+}
+
+tasks.register('linuxTar', Tar) {
+    group = 'distribution'
+    description = 'Build a portable Linux x64 game with Java 21 and JavaFX included.'
+    inputs.file('gradle/portable.gradle')
+    archiveFileName = "Killframe-${project.version}-linux-x64.tar.gz"
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    compression = Compression.GZIP
+    into('Killframe') {
+        with gameFiles('linux', 'packr-linux-x64', 'Killframe', tarTree(linuxJre))
+    }
+}
