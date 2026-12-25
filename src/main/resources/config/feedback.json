@@ -1,0 +1,22 @@
+{
+  "kill":    { "stop": 0.035, "trauma": 0.42, "pieces": 8,  "width": 1.23 },
+  "parry":   { "stop": 0.060, "trauma": 0.55, "pieces": 5,  "width": 1.02 },
+  "reflect": { "stop": 0.064, "trauma": 0.59, "pieces": 11, "width": 1.74 },
+  "doubleKill": { "stop": 0.133, "trauma": 0.64, "pieces": 14, "width": 1.96 },
+  "tripleKill": { "stop": 0.175, "trauma": 0.77, "pieces": 19, "width": 2.67 },
+  "perfect": { "stop": 0.233, "trauma": 0.87, "pieces": 0, "width": 0 },
+  "death":   { "stop": 0.275, "trauma": 0.81, "pieces": 18, "width": 1.75 },
+  "camera":  { "strength": 0.70, "decay": 4.2, "offset": 0.14, "frequency": 32 },
+  "particles": { "limit": 112, "life": 0.32, "speed": 8.6, "drag": 6.0, "size": 0.184, "spin": 630 },
+  "motion":  { "windup": 0.19, "slowEffects": 0.58 },
+  "timing":  { "flash": 0.070, "banner": 0.70, "deathScene": 0.84, "stopBudget": 0.293 },
+  "cuts": { "interval": 1.0, "danger": 0.042, "lastChance": 0.220, "lastCooldown": 5.0,
+            "sender": 0.240, "overkill": 0.190, "multi": 0.190, "perfectCaption": 0.55,
+            "stickerHold": 0.180, "drop": 0.30, "split": 0.42,
+            "local": 0.220, "parryRepeat": 0.38, "bossBeat": 0.38, "chips": 6 },
+  "palette": { "yellow": "#ffda12", "red": "#ff2020", "violet": "#bc2aff",
+               "mint": "#66cc99" },
+  "audio":   { "volume": 0.8, "effects": 0.82, "ui": 0.65, "voices": 12,
+               "slowIn": 1.0, "slowOut": 1.12,
+               "variation": 0.045, "streakPitch": 0.095, "pitchLimit": 1.45 }
+}

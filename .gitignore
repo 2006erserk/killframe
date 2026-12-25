@@ -1,0 +1,73 @@
+# Killframe reference material, local captures and their reports
+/references/
+/demos/
+/ART-0.2.md
+/CINEMA.md
+/SLOW.md
+
+# Local development tools
+/.agents/
+/.codex/
+/skills-lock.json
+
+# Gradle and Java build output
+.gradle/
+build/
+out/
+/bin/
+/target/
+*.class
+
+# IDE and editor settings
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+.history/
+
+# macOS, Windows and Linux
+.DS_Store
+._*
+Thumbs.db
+ehthumbs.db
+[Dd]esktop.ini
+.directory
+.Trash-*/
+.nfs*
+
+# Logs, JVM crash reports and profiling data
+*.log
+hs_err_pid*
+replay_pid*
+*.hprof
+*.jfr
+
+# Temporary files and backups
+*.tmp
+*.temp
+*.swp
+*.swo
+*.bak
+*~
+
+# Local configuration and credentials
+/.aws/
+/local.properties
+.env
+.env.*
+!.env.example
+
+# Archives (the Gradle Wrapper must be committed)
+*.jar
+!/gradle/wrapper/gradle-wrapper.jar
+*.war
+*.ear
+*.zip
+*.tar
+*.gz
+*.rar
+*.7z

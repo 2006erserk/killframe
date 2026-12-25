@@ -1,0 +1,64 @@
+plugins {
+    id 'application'
+    id 'org.openjfx.javafxplugin' version '0.1.0'
+}
+
+group = 'killframe'
+version = '0.2.0'
+
+repositories {
+    mavenCentral()
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+javafx {
+    version = '21'
+    modules = [ 'javafx.controls', 'javafx.graphics' ]
+}
+
+application {
+    mainClass = 'Main'
+}
+
+dependencies {
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.21.2'
+}
+// Standalone Java checks keep the offline build free of extra runtime/test libraries.
+sourceSets {
+    checks {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+
+tasks.register('gameCheck', JavaExec) {
+    classpath = sourceSets.checks.runtimeClasspath
+    mainClass = 'view.GameCheck'
+    enableAssertions = true
+    systemProperty 'java.util.prefs.userRoot', layout.buildDirectory.dir('checks/prefs').get().asFile
+}
+
+test.dependsOn gameCheck
+
+tasks.register('visualCheck', JavaExec) {
+    classpath = sourceSets.checks.runtimeClasspath
+    mainClass = 'view.VisualCheck'
+    enableAssertions = true
+    systemProperty 'java.util.prefs.userRoot', layout.buildDirectory.dir('checks/prefs').get().asFile
+}
+
+['gallery', 'galleryCheck'].each { taskName ->
+    tasks.register(taskName, JavaExec) {
+        group = 'application'
+        classpath = sourceSets.checks.runtimeClasspath
+        mainClass = 'view.Gallery'
+        enableAssertions = true
+        systemProperty 'java.util.prefs.userRoot', layout.buildDirectory.dir('checks/prefs').get().asFile
+        args taskName == 'galleryCheck' ? 'check' : providers.gradleProperty('effect').getOrElse('LAST')
+    }
+}

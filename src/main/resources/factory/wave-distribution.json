@@ -1,0 +1,74 @@
+[
+  {
+    "fromWave": 1,
+    "toWave": 5,
+    "distribution": {
+      "easy": 70,
+      "medium": 30,
+      "hard": 0
+    }
+  },
+  {
+    "fromWave": 6,
+    "toWave": 10,
+    "distribution": {
+      "easy": 50,
+      "medium": 50,
+      "hard": 0
+    }
+  },
+  {
+    "fromWave": 11,
+    "toWave": 15,
+    "distribution": {
+      "easy": 30,
+      "medium": 70,
+      "hard": 0
+    }
+  },
+  {
+    "fromWave": 16,
+    "toWave": 20,
+    "distribution": {
+      "easy": 0,
+      "medium": 100,
+      "hard": 0
+    }
+  },
+  {
+    "fromWave": 21,
+    "toWave": 25,
+    "distribution": {
+      "easy": 0,
+      "medium": 70,
+      "hard": 30
+    }
+  },
+  {
+    "fromWave": 26,
+    "toWave": 30,
+    "distribution": {
+      "easy": 0,
+      "medium": 50,
+      "hard": 50
+    }
+  },
+  {
+    "fromWave": 31,
+    "toWave": 35,
+    "distribution": {
+      "easy": 0,
+      "medium": 30,
+      "hard": 70
+    }
+  },
+  {
+    "fromWave": 36,
+    "toWave": 999999,
+    "distribution": {
+      "easy": 0,
+      "medium": 0,
+      "hard": 100
+    }
+  }
+]

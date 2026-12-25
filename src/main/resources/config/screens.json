@@ -1,0 +1,123 @@
+[
+  {
+    "state": "MENU",
+    "backgroundImage": "/images/menu/main.png",
+    "buttons": [
+      {
+        "targetState": "PLAYING",
+        "image": "/images/menu/play.png",
+        "x": 0.22,
+        "y": 0.36,
+        "width": 0.56,
+        "height": 0.202
+      },
+      {
+        "command": "HELP",
+        "image": "/images/menu/help.png",
+        "x": 0.22,
+        "y": 0.57,
+        "width": 0.56,
+        "height": 0.202
+      },
+      {
+        "command": "EXIT",
+        "image": "/images/menu/exit.png",
+        "x": 0.22,
+        "y": 0.78,
+        "width": 0.56,
+        "height": 0.202
+      }
+    ]
+  },
+  {
+    "state": "PAUSED",
+    "backgroundImage": "/images/pause/main.png",
+    "buttons": [
+      {
+        "targetState": "PLAYING",
+        "image": "/images/pause/play.png",
+        "x": 0.22,
+        "y": 0.57,
+        "width": 0.56,
+        "height": 0.202
+      },
+      {
+        "targetState": "MENU",
+        "image": "/images/pause/menu.png",
+        "x": 0.22,
+        "y": 0.78,
+        "width": 0.56,
+        "height": 0.202
+      },
+      {
+        "command": "HELP",
+        "x": 0.22,
+        "y": 0.36,
+        "width": 0.56,
+        "height": 0.202
+      }
+    ]
+  },
+  {
+    "state": "GAME_OVER",
+    "backgroundImage": "/images/gameover/main.png",
+    "buttons": [
+      {
+        "targetState": "PLAYING",
+        "image": "/images/gameover/play.png",
+        "x": 0.26,
+        "y": 0.626,
+        "width": 0.48,
+        "height": 0.173
+      },
+      {
+        "targetState": "MENU",
+        "image": "/images/gameover/menu.png",
+        "x": 0.26,
+        "y": 0.802,
+        "width": 0.48,
+        "height": 0.173
+      }
+    ]
+  },
+  {
+    "state": "HELP",
+    "buttons": [
+      {
+        "command": "VOLUME",
+        "x": 0.15,
+        "y": 0.552,
+        "width": 0.7,
+        "height": 0.064
+      },
+      {
+        "command": "SHAKE",
+        "x": 0.15,
+        "y": 0.618,
+        "width": 0.7,
+        "height": 0.064
+      },
+      {
+        "command": "FLASHES",
+        "x": 0.15,
+        "y": 0.684,
+        "width": 0.7,
+        "height": 0.064
+      },
+      {
+        "command": "CLOSE UPS",
+        "x": 0.15,
+        "y": 0.750,
+        "width": 0.7,
+        "height": 0.064
+      },
+      {
+        "command": "BACK",
+        "x": 0.33,
+        "y": 0.862,
+        "width": 0.34,
+        "height": 0.123
+      }
+    ]
+  }
+]
