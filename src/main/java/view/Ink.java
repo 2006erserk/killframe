@@ -9,6 +9,7 @@ import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
 
 import java.io.IOException;
+import java.net.URI;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -21,8 +22,7 @@ final class Ink {
     private static final Font DIGITS;
 
     static {
-        try (var letters = Ink.class.getResourceAsStream("/fonts/letters.properties");
-             var font = Ink.class.getResourceAsStream("/fonts/Killframe.ttf")) {
+        try (var letters = Ink.class.getResourceAsStream("/fonts/letters.properties")) {
             Properties paths = new Properties();
             paths.load(letters);
             paths.forEach((k, v) -> {
@@ -30,7 +30,11 @@ final class Ink {
                 LETTERS.put(c, Doodles.letter(v.toString(), Color.BLACK));
                 WHITE.put(c, Doodles.letter(v.toString(), Color.WHITE));
             });
-            DIGITS = Objects.requireNonNull(Font.loadFont(font, 100), "Invalid Killframe.ttf");
+            var font = Objects.requireNonNull(Ink.class.getResource("/fonts/Killframe.ttf"));
+            // JavaFX 21 reads file URLs literally, including escaped spaces in the install path.
+            String url = font.toExternalForm();
+            if (font.getProtocol().equals("file")) url = "file:" + URI.create(url).getPath();
+            DIGITS = Objects.requireNonNull(Font.loadFont(url, 100), "Invalid Killframe.ttf");
         } catch (IOException e) {
             throw new IllegalStateException("Killframe lettering unavailable", e);
         }

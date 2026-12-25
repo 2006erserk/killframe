@@ -1,0 +1,82 @@
+import groovy.json.JsonOutput
+import java.security.MessageDigest
+
+// Only the Windows distribution needs these two GitHub release assets.
+repositories.exclusiveContent {
+    forRepository {
+        repositories.ivy {
+            name = 'windowsReleases'
+            url = 'https://github.com'
+            patternLayout { artifact '[organisation]/[module]/releases/download/[revision]/[classifier].[ext]' }
+            metadataSources { artifact() }
+        }
+    }
+    filter {
+        includeModule 'adoptium', 'temurin21-binaries'
+        includeModule 'libgdx', 'packr'
+    }
+}
+
+def checkedArchive = { String artifact, String sha256 ->
+    def files = configurations.detachedConfiguration(dependencies.create(artifact))
+    files.elements.map { entries ->
+        File archive = entries.first().asFile
+        def digest = MessageDigest.getInstance('SHA-256')
+        archive.eachByte(65536) { bytes, count -> digest.update(bytes, 0, count) }
+        if (digest.digest().encodeHex().toString() != sha256) {
+            throw new GradleException("Invalid SHA-256 for ${archive.name}")
+        }
+        archive
+    }
+}
+
+def runtime = checkedArchive(
+        'adoptium:temurin21-binaries:jdk-21.0.13.1+2:OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2@zip',
+        'e15ee1e54a5a3b38027a09cedfa87bc3348d7dd3ce50866dd3d9671d7fffc6c1')
+def packr = checkedArchive('libgdx:packr:4.0.0:packr-all-4.0.0@jar',
+        'e2047f5b098bd5ca05150a530f3ada3a7f07bd846be730b92378180bdd3d8be2')
+
+// Keep the host's JavaFX binaries out of the Windows archive.
+def windowsFx = configurations.detachedConfiguration(*['base', 'graphics', 'controls'].collect {
+    dependencies.create("org.openjfx:javafx-${it}:${javafx.version}:win@jar")
+})
+def libraries = files(tasks.named('jar'), configurations.runtimeClasspath.filter { !it.name.startsWith('javafx-') })
+def launcherConfig = tasks.register('windowsLauncherConfig') {
+    inputs.property('mainClass', application.mainClass)
+    inputs.property('classPath', libraries.elements.map { jars -> jars.collect { "lib/${it.asFile.name}" }.sort() })
+    outputs.file(layout.buildDirectory.file('windows/Killframe.json'))
+    doLast {
+        def config = [jrePath: 'runtime', mainClass: inputs.properties.mainClass,
+                      classPath: ['assets'] + inputs.properties.classPath,
+                      vmArgs: ['--module-path=javafx', '--add-modules=javafx.controls']]
+        outputs.files.singleFile.text = JsonOutput.prettyPrint(JsonOutput.toJson(config))
+    }
+}
+
+tasks.register('windowsZip', Zip) {
+    group = 'distribution'
+    description = 'Build a portable Windows x64 game with Java 21 and JavaFX included.'
+    inputs.file('gradle/windows.gradle')
+    archiveFileName = "Killframe-${project.version}-windows-x64.zip"
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    into('Killframe') {
+        from(launcherConfig)
+        // Let JavaFX open the font directly without extracting a temporary file at first use.
+        from(sourceSets.main.resources) {
+            include 'fonts/Killframe.ttf'
+            into 'assets'
+        }
+        from(libraries) { into 'lib' }
+        from(windowsFx) { into 'javafx' }
+        from(zipTree(packr)) {
+            include 'packr-windows-x64.exe', 'LICENSE'
+            rename 'packr-windows-x64.exe', 'Killframe.exe'
+            rename 'LICENSE', 'Packr-LICENSE.txt'
+        }
+        from(zipTree(runtime)) {
+            includeEmptyDirs = false
+            // Replace the versioned top-level JRE directory and keep the game as the ZIP root.
+            eachFile { path = 'Killframe/runtime/' + relativeSourcePath.segments.drop(1).join('/') }
+        }
+    }
+}
